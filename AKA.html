@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Analisis Kompleksitas Algoritma</title>
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #1f4037, #99f2c8);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        section {
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+        }
+
+        .blue { background: #007bff; }
+        .green { background: #28a745; }
+        .orange { background: #fd7e14; }
+
+        .result {
+            background: #f4f6f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Analisis Kompleksitas Algoritma</h1>
+    <p style="text-align:center;">Perbandingan Sorting Iteratif & Rekursif</p>
+
+    <!-- DESKRIPSI -->
+    <section>
+        <h2>📘 Deskripsi</h2>
+        <p>
+            Aplikasi ini membandingkan performa algoritma <b>Bubble Sort (Iteratif)</b>
+            dan <b>Quick Sort (Rekursif)</b> menggunakan data acak dan menghitung waktu
+            eksekusinya.
+        </p>
+    </section>
+
+    <!-- INPUT MANUAL -->
+    <section>
+        <h2>📥 Input Manual</h2>
+        <input type="text" id="manualData" placeholder="Contoh: 80, 75, 90, 60">
+        <button class="blue" onclick="manualSort()">Proses Manual</button>
+        <div class="result" id="manualResult"></div>
+    </section>
+
+    <!-- DATA ACAK -->
+    <section>
+        <h2>🎲 Data Acak & Analisis</h2>
+        <label>Jumlah Data:</label>
+        <input type="number" id="dataCount" value="100">
+
+        <button class="green" onclick="generateAndAnalyze()">Generate & Analisis</button>
+
+        <div class="result" id="analysisResult"></div>
+    </section>
+
+    <!-- GRAFIK -->
+    <section>
+        <h2>📊 Grafik Perbandingan Waktu Eksekusi</h2>
+        <canvas id="chart"></canvas>
+    </section>
+
+    <footer>
+        © 2025 - Analisis Kompleksitas Algoritma
+    </footer>
+
+</div>
+
+<script>
+function bubbleSort(arr) {
+    let a = [...arr];
+    let n = a.length;
+    for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                [a[j], a[j + 1]] = [a[j + 1], a[j]];
+            }
+        }
+    }
+    return a;
+}
+
+function quickSort(arr) {
+    if (arr.length <= 1) return arr;
+    let pivot = arr[arr.length - 1];
+    let left = [], right = [];
+    for (let i = 0; i < arr.length - 1; i++) {
+        arr[i] < pivot ? left.push(arr[i]) : right.push(arr[i]);
+    }
+    return [...quickSort(left), pivot, ...quickSort(right)];
+}
+
+function manualSort() {
+    let data = document.getElementById("manualData").value
+        .split(",")
+        .map(x => parseInt(x.trim()))
+        .filter(x => !isNaN(x));
+
+    let start1 = performance.now();
+    let res1 = bubbleSort(data);
+    let end1 = performance.now();
+
+    let start2 = performance.now();
+    let res2 = quickSort(data);
+    let end2 = performance.now();
+
+    document.getElementById("manualResult").innerHTML = `
+        <b>Bubble Sort:</b> ${res1.join(", ")}<br>
+        Waktu: ${(end1 - start1).toFixed(4)} ms<br><br>
+        <b>Quick Sort:</b> ${res2.join(", ")}<br>
+        Waktu: ${(end2 - start2).toFixed(4)} ms
+    `;
+}
+
+function generateAndAnalyze() {
+    let n = parseInt(document.getElementById("dataCount").value);
+    let data = Array.from({ length: n }, () => Math.floor(Math.random() * 1000));
+
+    let t1 = performance.now();
+    bubbleSort(data);
+    let t2 = performance.now();
+
+    let t3 = performance.now();
+    quickSort(data);
+    let t4 = performance.now();
+
+    let bubbleTime = t2 - t1;
+    let quickTime = t4 - t3;
+
+    document.getElementById("analysisResult").innerHTML = `
+        <b>Jumlah Data:</b> ${n}<br>
+        <b>Bubble Sort:</b> ${bubbleTime.toFixed(4)} ms<br>
+        <b>Quick Sort:</b> ${quickTime.toFixed(4)} ms
+    `;
+
+    drawChart(bubbleTime, quickTime);
+}
+
+function drawChart(bubble, quick) {
+    const ctx = document.getElementById('chart').getContext('2d');
+
+    if (window.myChart) window.myChart.destroy();
+
+    window.myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Bubble Sort', 'Quick Sort'],
+            datasets: [{
+                label: 'Waktu Eksekusi (ms)',
+                data: [bubble, quick],
+                backgroundColor: ['#007bff', '#28a745']
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
